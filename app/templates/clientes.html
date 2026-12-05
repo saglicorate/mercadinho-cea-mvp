@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "macros.html" import busca_e_paginas, paginacao %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('index') }}">← Voltar ao menu</a>
+<h2>Clientes</h2>
+<a class="botao" href="{{ url_for('cadastros.novo_cliente') }}">Novo cliente</a>
+{{ busca_e_paginas('cadastros.clientes', busca) }}
+{% for c in itens %}
+<article class="cartao">
+  <h3>{{ c.nome }}</h3>
+  <p>Telefone: {{ c.telefone_contato or "Não informado" }}</p>
+  <p>Saldo devedor: {{ c.saldo_devedor_centavos|reais }}</p>
+</article>
+{% else %}
+<p>Nenhum cliente encontrado.</p>
+{% endfor %}
+{{ paginacao('cadastros.clientes', busca, pagina, tem_proxima) }}
+{% endblock %}

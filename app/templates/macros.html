@@ -1,0 +1,22 @@
+{% macro campo(nome, rotulo, form, erros, tipo="text", modo=None) %}
+<label for="{{ nome }}">{{ rotulo }}</label>
+<input id="{{ nome }}" name="{{ nome }}" type="{{ tipo }}" value="{{ form.get(nome, '') }}"
+  {% if modo %}inputmode="{{ modo }}"{% endif %}
+  {% if nome in erros %}aria-invalid="true" aria-describedby="erro-{{ nome }}"{% endif %}>
+{% if nome in erros %}<p class="erro" id="erro-{{ nome }}">✕ {{ erros[nome] }}</p>{% endif %}
+{% endmacro %}
+
+{% macro busca_e_paginas(rota, busca) %}
+<form method="get" action="{{ url_for(rota) }}" role="search">
+  <label for="busca">Buscar por nome</label>
+  <input id="busca" name="busca" type="search" value="{{ busca }}">
+  <button type="submit" class="secundario">Buscar</button>
+</form>
+{% endmacro %}
+
+{% macro paginacao(rota, busca, pagina, tem_proxima) %}
+<nav class="paginas">
+  {% if pagina > 1 %}<a href="{{ url_for(rota, busca=busca, pagina=pagina - 1) }}">← Anterior</a>{% endif %}
+  {% if tem_proxima %}<a href="{{ url_for(rota, busca=busca, pagina=pagina + 1) }}">Próxima →</a>{% endif %}
+</nav>
+{% endmacro %}

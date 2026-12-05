@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import campo %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('cadastros.produtos') }}">← Voltar aos produtos</a>
+<h2>Novo produto</h2>
+<form method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ campo("nome", "Nome", form, erros) }}
+  {{ campo("preco", "Preço unitário (R$)", form, erros, modo="decimal") }}
+  {{ campo("quantidade_estoque", "Quantidade em estoque", form, erros, modo="numeric") }}
+  {{ campo("estoque_minimo", "Estoque mínimo", form, erros, modo="numeric") }}
+  <label class="marcar"><input type="checkbox" name="perecivel" value="1" {% if form.get("perecivel") %}checked{% endif %}> Produto perecível</label>
+  {{ campo("data_validade", "Data de validade", form, erros, tipo="date") }}
+  <button type="submit">Salvar produto</button>
+</form>
+{% endblock %}

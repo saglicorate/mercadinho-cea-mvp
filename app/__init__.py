@@ -4,8 +4,9 @@ from datetime import timedelta
 from flask import Flask, render_template
 from flask_login import login_required
 
-from . import auth, db
+from . import auth, cadastros, db
 from .extensions import csrf, limiter, login_manager
+from .formatos import formatar_data, formatar_reais
 
 
 def create_app(test_config=None):
@@ -30,6 +31,9 @@ def create_app(test_config=None):
     limiter.init_app(app)
     login_manager.init_app(app)
     app.register_blueprint(auth.bp)
+    app.register_blueprint(cadastros.bp)
+    app.add_template_filter(formatar_reais, "reais")
+    app.add_template_filter(formatar_data, "data")
     app.cli.add_command(auth.create_user_command)
 
     @app.get("/")
