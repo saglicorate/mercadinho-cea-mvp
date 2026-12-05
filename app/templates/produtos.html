@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "macros.html" import busca_e_paginas, paginacao %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('index') }}">← Voltar ao menu</a>
+<h2>Produtos</h2>
+<a class="botao" href="{{ url_for('cadastros.novo_produto') }}">Novo produto</a>
+{{ busca_e_paginas('cadastros.produtos', busca) }}
+{% for p in itens %}
+<article class="cartao">
+  <h3>{{ p.nome }}</h3>
+  <p>Preço: {{ p.preco_centavos|reais }}</p>
+  <p>Estoque: {{ p.quantidade_estoque }} (mínimo {{ p.estoque_minimo }})</p>
+  <p>Validade: {{ p.data_validade|data }}</p>
+</article>
+{% else %}
+<p>Nenhum produto encontrado.</p>
+{% endfor %}
+{{ paginacao('cadastros.produtos', busca, pagina, tem_proxima) }}
+{% endblock %}

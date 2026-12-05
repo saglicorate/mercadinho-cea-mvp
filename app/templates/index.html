@@ -1,5 +1,8 @@
 {% extends "base.html" %}
 {% block conteudo %}
 <h2>Menu inicial</h2>
-<p>As funções de venda, cadastros e alertas serão adicionadas nas próximas entregas.</p>
+<nav class="menu">
+  <a class="botao" href="{{ url_for('cadastros.produtos') }}">Produtos</a>
+  <a class="botao" href="{{ url_for('cadastros.clientes') }}">Clientes</a>
+</nav>
 {% endblock %}

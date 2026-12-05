@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "macros.html" import campo %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('cadastros.clientes') }}">← Voltar aos clientes</a>
+<h2>Novo cliente</h2>
+<form method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ campo("nome", "Nome", form, erros) }}
+  {{ campo("telefone_contato", "Telefone (opcional)", form, erros, tipo="tel") }}
+  <button type="submit">Salvar cliente</button>
+</form>
+{% endblock %}
