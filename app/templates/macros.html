@@ -20,3 +20,23 @@
   {% if tem_proxima %}<a href="{{ url_for(rota, busca=busca, pagina=pagina + 1) }}">Próxima →</a>{% endif %}
 </nav>
 {% endmacro %}
+
+{% macro selecao(nome, rotulo, itens, chave, form, erros) %}
+<label for="{{ nome }}">{{ rotulo }}</label>
+<select id="{{ nome }}" name="{{ nome }}"
+  {% if nome in erros %}aria-invalid="true" aria-describedby="erro-{{ nome }}"{% endif %}>
+  <option value="">Selecione</option>
+  {% for item in itens %}
+  <option value="{{ item[chave] }}" {% if form.get(nome) == item[chave]|string %}selected{% endif %}
+    {{ caller(item) }}</option>
+  {% endfor %}
+</select>
+{% if nome in erros %}<p class="erro" id="erro-{{ nome }}">✕ {{ erros[nome] }}</p>{% endif %}
+{% endmacro %}
+
+{% macro modo(atual) %}
+<nav class="modos" aria-label="Tipo de operação">
+  <a href="{{ url_for('vendas.nova_venda') }}" {% if atual == "venda" %}aria-current="page"{% endif %}>Venda a prazo</a>
+  <a href="{{ url_for('vendas.novo_pagamento') }}" {% if atual == "pagamento" %}aria-current="page"{% endif %}>Pagamento</a>
+</nav>
+{% endmacro %}

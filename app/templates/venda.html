@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import campo, selecao, modo %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('index') }}">← Voltar ao menu</a>
+<h2>Nova venda</h2>
+{{ modo("venda") }}
+<form method="post" novalidate id="form-venda">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% call(c) selecao("cliente", "Cliente", clientes, "id_cliente", form, erros) %}data-saldo="{{ c.saldo_devedor_centavos }}">{{ c.nome }} (deve {{ c.saldo_devedor_centavos|reais }}){% endcall %}
+  {% call(p) selecao("produto", "Produto", produtos, "id_produto", form, erros) %}data-preco="{{ p.preco_centavos }}" data-estoque="{{ p.quantidade_estoque }}">{{ p.nome }} ({{ p.preco_centavos|reais }}, estoque {{ p.quantidade_estoque }}){% endcall %}
+  {{ campo("quantidade", "Quantidade", form, erros, modo="numeric") }}
+  <p class="cartao" id="resumo" aria-live="polite">Escolha cliente, produto e quantidade para ver o resumo.</p>
+  <button type="submit">Confirmar venda</button>
+</form>
+<script src="{{ url_for('static', filename='venda.js') }}"></script>
+{% endblock %}

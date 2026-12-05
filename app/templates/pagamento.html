@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "macros.html" import campo, selecao, modo %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('index') }}">← Voltar ao menu</a>
+<h2>Receber pagamento</h2>
+{{ modo("pagamento") }}
+<form method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% call(c) selecao("cliente", "Cliente", clientes, "id_cliente", form, erros) %}>{{ c.nome }} (deve {{ c.saldo_devedor_centavos|reais }}){% endcall %}
+  {{ campo("valor", "Valor pago (R$)", form, erros, modo="decimal") }}
+  <button type="submit">Confirmar pagamento</button>
+</form>
+{% endblock %}

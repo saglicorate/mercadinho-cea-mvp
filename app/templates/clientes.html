@@ -8,6 +8,7 @@
 {% for c in itens %}
 <article class="cartao">
   <h3>{{ c.nome }}</h3>
+  <a class="voltar" href="{{ url_for('vendas.historico', id_cliente=c.id_cliente) }}">Ver histórico</a>
   <p>Telefone: {{ c.telefone_contato or "Não informado" }}</p>
   <p>Saldo devedor: {{ c.saldo_devedor_centavos|reais }}</p>
 </article>

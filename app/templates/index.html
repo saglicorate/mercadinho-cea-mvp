@@ -2,6 +2,8 @@
 {% block conteudo %}
 <h2>Menu inicial</h2>
 <nav class="menu">
+  <a class="botao" href="{{ url_for('vendas.nova_venda') }}">Nova venda</a>
+  <a class="botao" href="{{ url_for('vendas.novo_pagamento') }}">Receber pagamento</a>
   <a class="botao" href="{{ url_for('cadastros.produtos') }}">Produtos</a>
   <a class="botao" href="{{ url_for('cadastros.clientes') }}">Clientes</a>
 </nav>

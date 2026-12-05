@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('index') }}">← Voltar ao menu</a>
+<h2>{{ cliente.nome }}</h2>
+<p>Saldo devedor: <strong>{{ cliente.saldo_devedor_centavos|reais }}</strong></p>
+<a class="botao" href="{{ url_for('vendas.nova_venda', cliente=cliente.id_cliente) }}">Nova venda</a>
+<a class="botao" href="{{ url_for('vendas.novo_pagamento', cliente=cliente.id_cliente) }}">Receber pagamento</a>
+<h3>Últimas movimentações</h3>
+{% for m in movimentos %}
+<article class="cartao">
+  <h3>{% if m.tipo_movimentacao == "pagamento" %}Pagamento{% else %}Venda a prazo{% endif %}: {{ m.valor_total_centavos|reais }}</h3>
+  {% if m.produto %}<p>{{ m.quantidade }} × {{ m.produto }}</p>{% endif %}
+  <p>{{ m.data_local[:10]|data }} às {{ m.data_local[11:16] }}</p>
+</article>
+{% else %}
+<p>Nenhuma movimentação.</p>
+{% endfor %}
+{% endblock %}
