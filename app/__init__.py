@@ -1,0 +1,46 @@
+import os
+from datetime import timedelta
+
+from flask import Flask, render_template
+from flask_login import login_required
+
+from . import auth, db
+from .extensions import csrf, limiter, login_manager
+
+
+def create_app(test_config=None):
+    app = Flask(__name__, instance_relative_config=True)
+    app.config.from_mapping(
+        SECRET_KEY=os.environ.get("SECRET_KEY"),
+        DATABASE=os.environ.get("DATABASE", os.path.join(app.instance_path, "mercadinho.db")),
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE", "1") == "1",
+        PERMANENT_SESSION_LIFETIME=timedelta(minutes=30),
+        RATELIMIT_STORAGE_URI="memory://",
+    )
+    if test_config:
+        app.config.update(test_config)
+    if not app.config["SECRET_KEY"]:
+        raise RuntimeError("Defina a variável de ambiente SECRET_KEY.")
+
+    os.makedirs(app.instance_path, exist_ok=True)
+    db.register(app)
+    csrf.init_app(app)
+    limiter.init_app(app)
+    login_manager.init_app(app)
+    app.register_blueprint(auth.bp)
+    app.cli.add_command(auth.create_user_command)
+
+    @app.get("/")
+    @login_required
+    def index():
+        return render_template("index.html")
+
+    @app.after_request
+    def security_headers(response):
+        response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
+
+    return app
