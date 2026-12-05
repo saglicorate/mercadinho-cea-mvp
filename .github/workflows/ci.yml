@@ -28,5 +28,5 @@ jobs:
           flask --app app init-db
       - name: Testes unitários
         run: python -m pytest -v tests/test_validacao.py tests/test_alertas.py -k "not menu_e_tela and not exigem_login"
-      - name: Todos os testes (unitários e de integração)
-        run: python -m pytest -v
+      - name: Todos os testes (unitários e de integração) com cobertura
+        run: python -m pytest -v --cov=app --cov-branch --cov-report=term-missing
