@@ -27,6 +27,8 @@ As variáveis disponíveis estão em `.env.example`.
 ## Testes
 ```bash
 python -m pytest
+# com relatório de cobertura
+python -m pytest -v --cov=app --cov-branch --cov-report=term-missing
 ```
 A integração contínua (GitHub Actions) instala as dependências, verifica o build
 e executa os testes a cada Pull Request e a cada atualização da `main`.
