@@ -47,6 +47,11 @@ def validar_produto(form):
         if dados[campo] is None:
             erros[campo] = f"Informe um número inteiro de 0 a {LIMITE_INTEIRO}."
 
+    categoria = form.get("categoria", "").strip()
+    if len(categoria) > 40 or "<" in categoria or ">" in categoria:
+        erros["categoria"] = "Use até 40 caracteres, sem os símbolos < e >."
+    dados["categoria"] = categoria.capitalize() or None
+
     validade = form.get("data_validade", "").strip()
     dados["data_validade"] = None
     if validade:

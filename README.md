@@ -24,6 +24,16 @@ SESSION_COOKIE_SECURE=0 flask --app app run
 `SESSION_COOKIE_SECURE=0` serve apenas para uso local sem HTTPS.
 As variáveis disponíveis estão em `.env.example`.
 
+## Atualização de um banco existente
+Execute `flask --app app init-db`; os dados são mantidos.
+
+## Ajustes da primeira rodada de validação
+- Categoria e edição de produtos, com filtro na lista
+- Lista dos produtos mais vendidos a prazo
+- Aviso de produto vencido na venda, sem bloqueá-la
+- Registro da forma de pagamento no recebimento da caderneta
+- Textos curtos de orientação nas telas
+
 ## Testes
 ```bash
 python -m pytest

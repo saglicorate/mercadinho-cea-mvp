@@ -19,15 +19,23 @@ def close_db(_error=None):
         db.close()
 
 
-def init_db():
-    with current_app.open_resource("schema.sql") as arquivo:
+def _executar_script(nome):
+    with current_app.open_resource(nome) as arquivo:
         get_db().executescript(arquivo.read().decode("utf-8"))
+
+
+def init_db():
+    """Cria o banco ou atualiza um banco existente, sem apagar dados."""
+    _executar_script("schema.sql")
+    colunas = [linha["name"] for linha in get_db().execute("PRAGMA table_info(produto)")]
+    if "categoria" not in colunas:
+        _executar_script("migracao_002.sql")
 
 
 @click.command("init-db")
 def init_db_command():
     init_db()
-    click.echo("Banco de dados criado.")
+    click.echo("Banco de dados pronto.")
 
 
 def register(app):

@@ -14,10 +14,10 @@
 </form>
 {% endmacro %}
 
-{% macro paginacao(rota, busca, pagina, tem_proxima) %}
+{% macro paginacao(rota, busca, pagina, tem_proxima, categoria=none) %}
 <nav class="paginas">
-  {% if pagina > 1 %}<a href="{{ url_for(rota, busca=busca, pagina=pagina - 1) }}">← Anterior</a>{% endif %}
-  {% if tem_proxima %}<a href="{{ url_for(rota, busca=busca, pagina=pagina + 1) }}">Próxima →</a>{% endif %}
+  {% if pagina > 1 %}<a href="{{ url_for(rota, busca=busca, categoria=categoria, pagina=pagina - 1) }}">← Anterior</a>{% endif %}
+  {% if tem_proxima %}<a href="{{ url_for(rota, busca=busca, categoria=categoria, pagina=pagina + 1) }}">Próxima →</a>{% endif %}
 </nav>
 {% endmacro %}
 

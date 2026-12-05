@@ -1,5 +1,5 @@
 """Telas de produtos e clientes."""
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import login_required
 
 from . import repositorio
@@ -22,21 +22,28 @@ def _lista(template, listar):
     )
 
 
-def _formulario(template, validar, inserir, destino, mensagem):
+def _formulario(template, validar, salvar, destino, mensagem, inicial=None, **contexto):
     erros = {}
     if request.method == "POST":
         dados, erros = validar(request.form)
         if not erros:
-            inserir(dados)
+            salvar(dados)
             flash(mensagem, "sucesso")
             return redirect(url_for(destino))
-    return render_template(template, erros=erros, form=request.form), 400 if erros else 200
+    form = request.form if request.method == "POST" else (inicial or {})
+    return render_template(template, erros=erros, form=form, **contexto), 400 if erros else 200
 
 
 @bp.get("/produtos")
 @login_required
 def produtos():
-    return _lista("produtos.html", repositorio.listar_produtos)
+    busca, pagina = _parametros_lista()
+    categoria = request.args.get("categoria", "")[:40]
+    itens, tem_proxima = repositorio.listar_produtos(busca, pagina, categoria)
+    return render_template(
+        "produtos.html", itens=itens, busca=busca, pagina=pagina, tem_proxima=tem_proxima,
+        categoria=categoria, categorias=repositorio.listar_categorias(),
+    )
 
 
 @bp.route("/produtos/novo", methods=["GET", "POST"])
@@ -45,7 +52,37 @@ def novo_produto():
     return _formulario(
         "produto_form.html", validar_produto, repositorio.inserir_produto,
         "cadastros.produtos", "Produto cadastrado.",
+        titulo="Novo produto", categorias=repositorio.listar_categorias(),
     )
+
+
+@bp.route("/produtos/<int:id_produto>/editar", methods=["GET", "POST"])
+@login_required
+def editar_produto(id_produto):
+    produto = repositorio.buscar_produto(id_produto) if id_produto < 2**62 else None
+    if produto is None:
+        abort(404)
+    preco = produto["preco_centavos"]
+    inicial = {
+        "nome": produto["nome"],
+        "categoria": produto["categoria"] or "",
+        "preco": f"{preco // 100},{preco % 100:02d}",
+        "quantidade_estoque": str(produto["quantidade_estoque"]),
+        "estoque_minimo": str(produto["estoque_minimo"]),
+        "data_validade": produto["data_validade"] or "",
+    }
+    return _formulario(
+        "produto_form.html", validar_produto,
+        lambda dados: repositorio.atualizar_produto(id_produto, dados),
+        "cadastros.produtos", "Produto atualizado.", inicial,
+        titulo="Editar produto", categorias=repositorio.listar_categorias(),
+    )
+
+
+@bp.get("/produtos/mais-vendidos")
+@login_required
+def mais_vendidos():
+    return render_template("mais_vendidos.html", itens=repositorio.mais_vendidos())
 
 
 @bp.get("/clientes")

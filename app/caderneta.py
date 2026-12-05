@@ -8,6 +8,14 @@ from .db import get_db
 from .formatos import formatar_reais
 
 
+FORMAS_PAGAMENTO = {
+    "dinheiro": "Dinheiro",
+    "pix": "Pix",
+    "debito": "Débito",
+    "credito": "Crédito",
+}
+
+
 class OperacaoInvalida(ValueError):
     def __init__(self, campo, mensagem):
         super().__init__(mensagem)
@@ -67,7 +75,8 @@ def registrar_venda(id_cliente, id_produto, quantidade):
     return total
 
 
-def registrar_pagamento(id_cliente, valor_centavos):
+def registrar_pagamento(id_cliente, valor_centavos, forma):
+    """Registra como o cliente pagou; não há cobrança nem integração externa."""
     with _transacao() as db:
         saldo = _buscar_cliente(db, id_cliente)["saldo_devedor_centavos"]
         if valor_centavos is None:
@@ -76,6 +85,8 @@ def registrar_pagamento(id_cliente, valor_centavos):
             raise OperacaoInvalida(
                 "valor", f"Valor acima do saldo. Informe até {formatar_reais(saldo)}."
             )
+        if forma not in FORMAS_PAGAMENTO:
+            raise OperacaoInvalida("forma", "Escolha a forma de pagamento.")
         db.execute(
             "UPDATE cliente SET saldo_devedor_centavos = saldo_devedor_centavos - ? "
             "WHERE id_cliente = ?",
@@ -83,6 +94,7 @@ def registrar_pagamento(id_cliente, valor_centavos):
         )
         db.execute(
             "INSERT INTO movimentacao_caderneta "
-            "(id_cliente, tipo_movimentacao, valor_total_centavos) VALUES (?, 'pagamento', ?)",
-            (id_cliente, valor_centavos),
+            "(id_cliente, tipo_movimentacao, valor_total_centavos, forma_pagamento) "
+            "VALUES (?, 'pagamento', ?, ?)",
+            (id_cliente, valor_centavos, forma),
         )

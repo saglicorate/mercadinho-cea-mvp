@@ -4,10 +4,18 @@
 <a class="voltar" href="{{ url_for('index') }}">← Voltar ao menu</a>
 <h2>Receber pagamento</h2>
 {{ modo("pagamento") }}
+<p class="dica">Escolha o cliente, digite quanto ele pagou e toque na forma de pagamento.</p>
 <form method="post" novalidate>
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {% call(c) selecao("cliente", "Cliente", clientes, "id_cliente", form, erros) %}>{{ c.nome }} (deve {{ c.saldo_devedor_centavos|reais }}){% endcall %}
   {{ campo("valor", "Valor pago (R$)", form, erros, modo="decimal") }}
+  <fieldset {% if "forma" in erros %}aria-describedby="erro-forma"{% endif %}>
+    <legend>Forma de pagamento</legend>
+    {% for chave, rotulo in formas.items() %}
+    <label class="marcar"><input type="radio" name="forma" value="{{ chave }}" {% if form.get("forma") == chave %}checked{% endif %}> {{ rotulo }}</label>
+    {% endfor %}
+  </fieldset>
+  {% if "forma" in erros %}<p class="erro" id="erro-forma">✕ {{ erros["forma"] }}</p>{% endif %}
   <button type="submit">Confirmar pagamento</button>
 </form>
 {% endblock %}

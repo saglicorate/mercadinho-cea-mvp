@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('cadastros.produtos') }}">← Voltar aos produtos</a>
+<h2>O que mais sai</h2>
+<p class="dica">Os 10 produtos com mais unidades vendidas a prazo. Vendas à vista não são registradas.</p>
+{% for p in itens %}
+<article class="cartao">
+  <h3>{{ loop.index }}º {{ p.nome }}</h3>
+  <p>{{ p.unidades }} unidade(s), total de {{ p.total_centavos|reais }}</p>
+  <p>Estoque atual: {{ p.quantidade_estoque }}</p>
+</article>
+{% else %}
+<p>Ainda não há vendas registradas.</p>
+{% endfor %}
+{% endblock %}
