@@ -18,7 +18,7 @@ def _validar_nome(texto, erros):
     return nome
 
 
-def _preco_em_centavos(texto):
+def preco_em_centavos(texto):
     texto = texto.strip()
     if not re.fullmatch(r"[0-9]{1,7}([.,][0-9]{1,2})?", texto):
         return None
@@ -26,7 +26,7 @@ def _preco_em_centavos(texto):
     return centavos if centavos > 0 else None
 
 
-def _inteiro(texto):
+def inteiro(texto):
     texto = texto.strip()
     if not re.fullmatch(r"[0-9]{1,7}", texto):
         return None
@@ -38,12 +38,12 @@ def validar_produto(form):
     erros = {}
     dados = {"nome": _validar_nome(form.get("nome", ""), erros)}
 
-    dados["preco_centavos"] = _preco_em_centavos(form.get("preco", ""))
+    dados["preco_centavos"] = preco_em_centavos(form.get("preco", ""))
     if dados["preco_centavos"] is None:
         erros["preco"] = "Informe um preço maior que zero, por exemplo 5,50."
 
     for campo in ("quantidade_estoque", "estoque_minimo"):
-        dados[campo] = _inteiro(form.get(campo, ""))
+        dados[campo] = inteiro(form.get(campo, ""))
         if dados[campo] is None:
             erros[campo] = f"Informe um número inteiro de 0 a {LIMITE_INTEIRO}."
 

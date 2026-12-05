@@ -6,7 +6,7 @@ em um pequeno comércio. Projeto acadêmico de Projeto de Software (ODS 12).
 ## Situação
 - [x] Estrutura, banco de dados e autenticação
 - [x] Cadastro de produtos e clientes (RF01, RF02)
-- [ ] Venda a prazo e pagamentos (RF03, RF04)
+- [x] Venda a prazo e pagamentos (RF03, RF04)
 - [ ] Alertas de estoque e validade (RF05)
 - [ ] Lista de reposição (RF06, desejável)
 
