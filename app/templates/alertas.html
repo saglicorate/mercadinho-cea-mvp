@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('index') }}">← Voltar ao menu</a>
+<h2>Alertas</h2>
+<nav class="filtros" aria-label="Filtrar alertas">
+  <a href="{{ url_for('alertas.tela') }}" {% if not filtro %}aria-current="page"{% endif %}>Todos</a>
+  {% for chave, rotulo in [("vencido", "Vencidos"), ("vence", "Vence em breve"), ("estoque", "Estoque baixo")] %}
+  <a href="{{ url_for('alertas.tela', filtro=chave) }}" {% if filtro == chave %}aria-current="page"{% endif %}>{{ rotulo }}</a>
+  {% endfor %}
+</nav>
+{% for a in itens %}
+<article class="cartao alerta-{{ a.tipo }}">
+  <p><strong><span aria-hidden="true">{{ tipos[a.tipo][0] }}</span> {{ tipos[a.tipo][1] }}</strong></p>
+  <h3>{{ a.produto.nome }}</h3>
+  <p>{{ a.motivo }}</p>
+  <p>Estoque: {{ a.produto.quantidade_estoque }} (mínimo {{ a.produto.estoque_minimo }})</p>
+  <p>Validade: {{ a.produto.data_validade|data }}</p>
+  <p><strong>Próximo passo:</strong> {{ a.passo }}</p>
+</article>
+{% else %}
+<p>Nenhum alerta neste filtro.</p>
+{% endfor %}
+{% endblock %}

@@ -1,9 +1,22 @@
 {% extends "base.html" %}
 {% block conteudo %}
 <h2>Menu inicial</h2>
+<section class="aviso">
+  {% if resumo.produtos %}
+  <p><strong>{{ resumo.produtos }} produto(s) precisam de atenção</strong></p>
+  <ul>
+    {% for chave, total in resumo.por_tipo.items() if total %}
+    <li>{{ tipos[chave][0] }} {{ tipos[chave][1] }}: {{ total }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Nenhum produto precisa de atenção.</p>
+  {% endif %}
+</section>
 <nav class="menu">
   <a class="botao" href="{{ url_for('vendas.nova_venda') }}">Nova venda</a>
   <a class="botao" href="{{ url_for('vendas.novo_pagamento') }}">Receber pagamento</a>
+  <a class="botao" href="{{ url_for('alertas.tela') }}">Alertas</a>
   <a class="botao" href="{{ url_for('cadastros.produtos') }}">Produtos</a>
   <a class="botao" href="{{ url_for('cadastros.clientes') }}">Clientes</a>
 </nav>
