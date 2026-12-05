@@ -86,26 +86,3 @@ def registrar_pagamento(id_cliente, valor_centavos):
             "(id_cliente, tipo_movimentacao, valor_total_centavos) VALUES (?, 'pagamento', ?)",
             (id_cliente, valor_centavos),
         )
-
-
-def opcoes():
-    db = get_db()
-    clientes = db.execute(
-        "SELECT * FROM cliente WHERE status = 'ativo' ORDER BY nome COLLATE NOCASE"
-    ).fetchall()
-    produtos = db.execute(
-        "SELECT * FROM produto WHERE status = 'ativo' ORDER BY nome COLLATE NOCASE"
-    ).fetchall()
-    return clientes, produtos
-
-
-def historico(id_cliente):
-    db = get_db()
-    cliente = db.execute("SELECT * FROM cliente WHERE id_cliente = ?", (id_cliente,)).fetchone()
-    movimentos = db.execute(
-        "SELECT m.*, p.nome AS produto, datetime(m.data_movimentacao, '-3 hours') AS data_local "
-        "FROM movimentacao_caderneta m LEFT JOIN produto p USING (id_produto) "
-        "WHERE m.id_cliente = ? ORDER BY m.id_movimentacao DESC LIMIT 50",
-        (id_cliente,),
-    ).fetchall()
-    return cliente, movimentos

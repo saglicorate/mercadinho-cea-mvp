@@ -1,4 +1,4 @@
-"""Camada de persistência dos cadastros. Todas as consultas são parametrizadas."""
+"""Camada de persistência das consultas e cadastros. Todas as consultas são parametrizadas."""
 from .db import get_db
 
 POR_PAGINA = 20
@@ -41,3 +41,26 @@ def _listar(consulta, busca, pagina):
         (f"%{termo}%", POR_PAGINA + 1, (pagina - 1) * POR_PAGINA),
     ).fetchall()
     return linhas[:POR_PAGINA], len(linhas) > POR_PAGINA
+
+
+def opcoes_de_movimentacao():
+    db = get_db()
+    clientes = db.execute(
+        "SELECT * FROM cliente WHERE status = 'ativo' ORDER BY nome COLLATE NOCASE"
+    ).fetchall()
+    produtos = db.execute(
+        "SELECT * FROM produto WHERE status = 'ativo' ORDER BY nome COLLATE NOCASE"
+    ).fetchall()
+    return clientes, produtos
+
+
+def historico_do_cliente(id_cliente):
+    db = get_db()
+    cliente = db.execute("SELECT * FROM cliente WHERE id_cliente = ?", (id_cliente,)).fetchone()
+    movimentos = db.execute(
+        "SELECT m.*, p.nome AS produto, datetime(m.data_movimentacao, '-3 hours') AS data_local "
+        "FROM movimentacao_caderneta m LEFT JOIN produto p USING (id_produto) "
+        "WHERE m.id_cliente = ? ORDER BY m.id_movimentacao DESC LIMIT 50",
+        (id_cliente,),
+    ).fetchall()
+    return cliente, movimentos
