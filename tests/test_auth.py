@@ -64,3 +64,9 @@ def test_pagamento_com_produto_viola_o_banco(app):
             "(id_cliente, tipo_movimentacao, quantidade, valor_total_centavos) "
             "VALUES (1, 'pagamento', 1, 100)"
         )
+
+
+def test_telas_nao_ficam_em_cache(client, entrar):
+    entrar()
+    assert client.get("/").headers["Cache-Control"] == "no-store"
+    assert client.get("/static/app.css").headers["Cache-Control"] != "no-store"

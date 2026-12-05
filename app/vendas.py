@@ -2,7 +2,7 @@
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import login_required
 
-from . import caderneta
+from . import caderneta, repositorio
 from .formatos import formatar_reais
 from .validacao import inteiro, preco_em_centavos
 
@@ -10,7 +10,7 @@ bp = Blueprint("vendas", __name__)
 
 
 def _tela(template, erros):
-    clientes, produtos = caderneta.opcoes()
+    clientes, produtos = repositorio.opcoes_de_movimentacao()
     form = request.form if request.method == "POST" else request.args
     return render_template(
         template, clientes=clientes, produtos=produtos, form=form, erros=erros
@@ -59,7 +59,7 @@ def novo_pagamento():
 def historico(id_cliente):
     if id_cliente > 2**62:
         abort(404)
-    cliente, movimentos = caderneta.historico(id_cliente)
+    cliente, movimentos = repositorio.historico_do_cliente(id_cliente)
     if cliente is None:
         abort(404)
     return render_template("historico.html", cliente=cliente, movimentos=movimentos)

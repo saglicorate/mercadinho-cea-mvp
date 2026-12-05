@@ -1,7 +1,7 @@
 import os
 from datetime import timedelta
 
-from flask import Flask, render_template
+from flask import Flask, render_template, request
 from flask_login import login_required
 
 from . import alertas, auth, cadastros, db, vendas
@@ -47,6 +47,9 @@ def create_app(test_config=None):
     def security_headers(response):
         response.headers["Content-Security-Policy"] = "default-src 'self'; frame-ancestors 'none'"
         response.headers["X-Content-Type-Options"] = "nosniff"
+        if request.endpoint != "static":
+            # Impede que telas com dados fiquem no cache do navegador após o logout.
+            response.headers["Cache-Control"] = "no-store"
         return response
 
     return app
