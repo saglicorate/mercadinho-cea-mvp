@@ -32,7 +32,7 @@ def test_venda_atualiza_estoque_saldo_e_historico(dados):
 
 def test_pagamento_reduz_saldo_sem_mexer_no_estoque(dados):
     caderneta.registrar_venda(1, 1, 2)
-    caderneta.registrar_pagamento(1, 1000)
+    caderneta.registrar_pagamento(1, 1000, "pix")
     assert estado() == (8, 0, 2)
 
 
@@ -46,7 +46,7 @@ def test_venda_invalida_nao_altera_nada(dados, quantidade):
 @pytest.mark.parametrize("valor", [None, 1])
 def test_pagamento_invalido_nao_altera_nada(dados, valor):
     with pytest.raises(caderneta.OperacaoInvalida):
-        caderneta.registrar_pagamento(1, valor)
+        caderneta.registrar_pagamento(1, valor, "pix")
     assert estado() == (10, 0, 0)
 
 
@@ -69,7 +69,7 @@ def test_fluxo_pelas_telas(dados, client, entrar):
     assert erro.status_code == 400
     assert "Informe até 8 unidades" in erro.get_data(as_text=True)
     pago = client.post(
-        "/pagamentos/novo", data={"cliente": "1", "valor": "10"}, follow_redirects=True
+        "/pagamentos/novo", data={"cliente": "1", "valor": "10", "forma": "pix"}, follow_redirects=True
     )
     assert "Pagamento registrado" in pago.get_data(as_text=True)
 

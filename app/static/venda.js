@@ -8,6 +8,7 @@ const reais = (centavos) =>
 function atualizar() {
   const cliente = form.cliente.selectedOptions[0].dataset;
   const produto = form.produto.selectedOptions[0].dataset;
+  document.getElementById("aviso-vencido").hidden = !produto.vencido;
   const texto = form.quantidade.value.trim();
   const quantidade = Number(texto);
   if (!cliente.saldo || !produto.preco || !/^\d+$/.test(texto) || quantidade < 1

@@ -32,3 +32,6 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: #9b1c1c;
 .alerta-vence { border: 2px solid #8a5300; background: #fff6e0; }
 .alerta-estoque { border: 2px dashed #0a4a8f; background: #eaf2fd; }
 .menu { margin-top: 16px; }
+.dica { margin: 8px 0 12px; }
+fieldset { border: 2px solid #56616b; border-radius: 8px; }
+legend { font-weight: 700; }

@@ -4,12 +4,14 @@
 <a class="voltar" href="{{ url_for('index') }}">← Voltar ao menu</a>
 <h2>Nova venda</h2>
 {{ modo("venda") }}
+<p class="dica">1. Escolha o cliente. 2. Escolha o produto. 3. Digite a quantidade e confirme.</p>
 <form method="post" novalidate id="form-venda">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {% call(c) selecao("cliente", "Cliente", clientes, "id_cliente", form, erros) %}data-saldo="{{ c.saldo_devedor_centavos }}">{{ c.nome }} (deve {{ c.saldo_devedor_centavos|reais }}){% endcall %}
-  {% call(p) selecao("produto", "Produto", produtos, "id_produto", form, erros) %}data-preco="{{ p.preco_centavos }}" data-estoque="{{ p.quantidade_estoque }}">{{ p.nome }} ({{ p.preco_centavos|reais }}, estoque {{ p.quantidade_estoque }}){% endcall %}
+  {% call(p) selecao("produto", "Produto", produtos, "id_produto", form, erros) %}data-preco="{{ p.preco_centavos }}" data-estoque="{{ p.quantidade_estoque }}"{% if p.data_validade and p.data_validade < hoje %} data-vencido="1"{% endif %}>{% if p.data_validade and p.data_validade < hoje %}[VENCIDO] {% endif %}{{ p.nome }} ({{ p.preco_centavos|reais }}, estoque {{ p.quantidade_estoque }}){% endcall %}
   {{ campo("quantidade", "Quantidade", form, erros, modo="numeric") }}
   <p class="cartao" id="resumo" aria-live="polite">Escolha cliente, produto e quantidade para ver o resumo.</p>
+  <p class="aviso" id="aviso-vencido" role="alert" hidden>⚠ Este produto está vencido. Confira antes de vender.</p>
   <button type="submit">Confirmar venda</button>
 </form>
 <script src="{{ url_for('static', filename='venda.js') }}"></script>

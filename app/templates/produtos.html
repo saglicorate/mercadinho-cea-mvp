@@ -1,19 +1,32 @@
 {% extends "base.html" %}
-{% from "macros.html" import busca_e_paginas, paginacao %}
+{% from "macros.html" import paginacao %}
 {% block conteudo %}
 <a class="voltar" href="{{ url_for('index') }}">← Voltar ao menu</a>
 <h2>Produtos</h2>
-<a class="botao" href="{{ url_for('cadastros.novo_produto') }}">Novo produto</a>
-{{ busca_e_paginas('cadastros.produtos', busca) }}
+<p class="dica">Cadastre um produto novo ou toque em "Editar" para corrigir um que já existe.</p>
+<a class="botao" href="{{ url_for('cadastros.novo_produto') }}">+ Cadastrar produto</a>
+<a class="voltar" href="{{ url_for('cadastros.mais_vendidos') }}">Ver o que mais sai</a>
+<form method="get" action="{{ url_for('cadastros.produtos') }}" role="search">
+  <label for="busca">Buscar por nome</label>
+  <input id="busca" name="busca" type="search" value="{{ busca }}">
+  <label for="categoria">Categoria</label>
+  <select id="categoria" name="categoria">
+    <option value="">Todas</option>
+    {% for c in categorias %}<option {% if c == categoria %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="secundario">Buscar</button>
+</form>
 {% for p in itens %}
 <article class="cartao">
   <h3>{{ p.nome }}</h3>
+  <p>Categoria: {{ p.categoria or "Sem categoria" }}</p>
   <p>Preço: {{ p.preco_centavos|reais }}</p>
   <p>Estoque: {{ p.quantidade_estoque }} (mínimo {{ p.estoque_minimo }})</p>
   <p>Validade: {{ p.data_validade|data }}</p>
+  <a class="voltar" href="{{ url_for('cadastros.editar_produto', id_produto=p.id_produto) }}">Editar</a>
 </article>
 {% else %}
 <p>Nenhum produto encontrado.</p>
 {% endfor %}
-{{ paginacao('cadastros.produtos', busca, pagina, tem_proxima) }}
+{{ paginacao('cadastros.produtos', busca, pagina, tem_proxima, categoria) }}
 {% endblock %}

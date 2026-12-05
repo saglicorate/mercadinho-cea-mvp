@@ -9,6 +9,7 @@
 {% for m in movimentos %}
 <article class="cartao">
   <h3>{% if m.tipo_movimentacao == "pagamento" %}Pagamento{% else %}Venda a prazo{% endif %}: {{ m.valor_total_centavos|reais }}</h3>
+  {% if m.forma_pagamento %}<p>Forma: {{ formas[m.forma_pagamento] }}</p>{% endif %}
   {% if m.produto %}<p>{{ m.quantidade }} × {{ m.produto }}</p>{% endif %}
   <p>{{ m.data_local[:10]|data }} às {{ m.data_local[11:16] }}</p>
 </article>

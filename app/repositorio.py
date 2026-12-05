@@ -9,9 +9,9 @@ def inserir_produto(dados):
     with db:
         db.execute(
             "INSERT INTO produto (nome, preco_centavos, quantidade_estoque, estoque_minimo, "
-            "data_validade) VALUES (:nome, :preco_centavos, :quantidade_estoque, "
-            ":estoque_minimo, :data_validade)",
-            dados,
+            "data_validade, categoria) VALUES (:nome, :preco_centavos, :quantidade_estoque, "
+            ":estoque_minimo, :data_validade, :categoria)",
+            {"categoria": None, **dados},
         )
 
 
@@ -24,21 +24,60 @@ def inserir_cliente(dados):
         )
 
 
-def listar_produtos(busca="", pagina=1):
-    return _listar("SELECT * FROM produto", busca, pagina)
+def atualizar_produto(id_produto, dados):
+    db = get_db()
+    with db:
+        db.execute(
+            "UPDATE produto SET nome = :nome, preco_centavos = :preco_centavos, "
+            "quantidade_estoque = :quantidade_estoque, estoque_minimo = :estoque_minimo, "
+            "data_validade = :data_validade, categoria = :categoria WHERE id_produto = :id",
+            {**dados, "id": id_produto},
+        )
+
+
+def buscar_produto(id_produto):
+    return get_db().execute(
+        "SELECT * FROM produto WHERE id_produto = ?", (id_produto,)
+    ).fetchone()
+
+
+def listar_categorias():
+    linhas = get_db().execute(
+        "SELECT DISTINCT categoria FROM produto WHERE categoria IS NOT NULL ORDER BY categoria"
+    )
+    return [linha["categoria"] for linha in linhas]
+
+
+def listar_produtos(busca="", pagina=1, categoria=""):
+    return _listar("SELECT * FROM produto", busca, pagina, categoria)
+
+
+def mais_vendidos():
+    """Produtos com mais unidades vendidas a prazo."""
+    return get_db().execute(
+        "SELECT p.nome, p.quantidade_estoque, SUM(m.quantidade) AS unidades, "
+        "SUM(m.valor_total_centavos) AS total_centavos "
+        "FROM movimentacao_caderneta m JOIN produto p USING (id_produto) "
+        "WHERE m.tipo_movimentacao = 'venda_prazo' GROUP BY p.id_produto "
+        "ORDER BY unidades DESC, p.nome COLLATE NOCASE LIMIT 10"
+    ).fetchall()
 
 
 def listar_clientes(busca="", pagina=1):
     return _listar("SELECT * FROM cliente", busca, pagina)
 
 
-def _listar(consulta, busca, pagina):
+def _listar(consulta, busca, pagina, categoria=""):
     """Retorna os itens da página e se existe uma próxima."""
     termo = busca.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    consulta += " WHERE nome LIKE ? ESCAPE '\\'"
+    parametros = [f"%{termo}%"]
+    if categoria:
+        consulta += " AND categoria = ?"
+        parametros.append(categoria)
     linhas = get_db().execute(
-        consulta + " WHERE nome LIKE ? ESCAPE '\\' ORDER BY nome COLLATE NOCASE, rowid "
-        "LIMIT ? OFFSET ?",
-        (f"%{termo}%", POR_PAGINA + 1, (pagina - 1) * POR_PAGINA),
+        consulta + " ORDER BY nome COLLATE NOCASE, rowid LIMIT ? OFFSET ?",
+        (*parametros, POR_PAGINA + 1, (pagina - 1) * POR_PAGINA),
     ).fetchall()
     return linhas[:POR_PAGINA], len(linhas) > POR_PAGINA
 
