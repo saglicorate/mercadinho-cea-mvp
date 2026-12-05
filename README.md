@@ -1,5 +1,7 @@
 # Mercadinho CEA - MVP
 
+![CI](https://github.com/saglicorate/mercadinho-cea-mvp/actions/workflows/ci.yml/badge.svg)
+
 Aplicação web responsiva para controle de estoque, validade e vendas a prazo
 em um pequeno comércio. Projeto acadêmico de Projeto de Software (ODS 12).
 
@@ -26,3 +28,11 @@ As variáveis disponíveis estão em `.env.example`.
 ```bash
 python -m pytest
 ```
+A integração contínua (GitHub Actions) instala as dependências, verifica o build
+e executa os testes a cada Pull Request e a cada atualização da `main`.
+
+## Estrutura
+- `app/templates`, `app/static`: telas
+- `app/validacao.py`, `app/caderneta.py`, `app/alertas.py`: regras de negócio
+- `app/db.py`, `app/repositorio.py`, `app/schema.sql`: persistência
+- `tests/`: testes unitários e de integração

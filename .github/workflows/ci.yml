@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-e-testes:
+    runs-on: ubuntu-latest
+    env:
+      SECRET_KEY: chave-apenas-para-integracao-continua
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+      - name: Verificar build
+        run: |
+          pip check
+          python -m compileall -q app tests
+          flask --app app init-db
+      - name: Testes unitários
+        run: python -m pytest -v tests/test_validacao.py tests/test_alertas.py -k "not menu_e_tela and not exigem_login"
+      - name: Todos os testes (unitários e de integração)
+        run: python -m pytest -v
